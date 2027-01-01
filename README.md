@@ -4,6 +4,8 @@
 
 GitBuddy is a beginner-friendly local Git web app designed around plain-English actions, safe undo confirmations, and a live command log so you learn real Git while you work.
 
+> **Status:** What is pushed right now is a **single-file interactive UI prototype** ([`gitbuddy-prototype.html`](gitbuddy-prototype.html)) running on simulated data. The full local web app with a split frontend/backend and real `git` execution is in progress.
+
 ![GitBuddy workspace showing changed files, visual diff, inline error banner, and live command log](assets/workspace.jpg)
 
 ## What it focuses on
