@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitBuddy — Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Surfaces */
+      --bg-base: #111214;
+      --bg-panel: #16181C;
+      --bg-elevated: #1C1F24;
+      --bg-hover: #20242B;
+
+      /* Hairline Borders */
+      --border-hairline: #2A2D35;
+      --border-strong: #393E4A;
+
+      /* Text */
+      --text-primary: #E5E7EB;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+
+      /* Single Restrained Accent (primary actions & active indicators only) */
+      --accent: #0F766E;
+      --accent-hover: #115E59;
+      --accent-indicator: #14B8A6;
+      --accent-text: #F0FDFA;
+
+      /* Semantic Status & Diff Tokens */
+      --diff-add-bg: #13261E;
+      --diff-add-text: #86EFAC;
+      --diff-del-bg: #291619;
+      --diff-del-text: #FCA5A5;
+      --danger-bg: #241618;
+      --danger-border: #5C282D;
+      --danger-text: #FCA5A5;
+
+      /* 8px Spacing Scale */
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+
+      /* Typography */
+      --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      border: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent-indicator);
+      outline-offset: 1px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .muted {
+      color: var(--text-secondary);
+    }
+
+    .dim {
+      color: var(--text-muted);
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-2);
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+      gap: var(--space-2);
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .wordmark {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 16px;
+      background: var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .breadcrumb {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: stretch;
+      height: 48px;
+      gap: var(--space-1);
+    }
+
+    .tab-btn {
+      padding: 0 var(--space-2);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent-indicator);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      height: 32px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: transparent;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Inputs */
+    .input,
+    .select {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input:hover,
+    .select:hover {
+      border-color: var(--border-strong);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field-group {
+      margin-bottom: var(--space-2);
+    }
+
+    /* Main Content Container */
+    .main-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ================= HOME VIEW ================= */
+    .home-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: var(--space-3);
+      padding: var(--space-3);
+      overflow-y: auto;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .panel-body {
+      padding: var(--space-2);
+    }
+
+    .repo-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(110px, 0.7fr) minmax(130px, 0.8fr) auto;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .repo-row:last-child {
+      border-bottom: none;
+    }
+
+    .repo-row:hover {
+      background: var(--bg-elevated);
+    }
+
+    .repo-name {
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .repo-path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .repo-branch {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .repo-status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .home-side {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .inline-msg {
+      margin-top: var(--space-1);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .inline-msg.error {
+      color: var(--danger-text);
+    }
+
+    /* ================= WORKSPACE: CHANGES ================= */
+    .workspace-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar-rail {
+      width: 288px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-hairline);
+      min-height: 0;
+    }
+
+    .rail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px var(--space-2);
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .file-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 10px var(--space-2);
+      border-bottom: 1px solid var(--border-hairline);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .file-row:hover {
+      background: var(--bg-elevated);
+    }
+
+    .file-row.selected {
+      background: var(--bg-elevated);
+      border-left-color: var(--accent-indicator);
+    }
+
+    .file-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent-indicator);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .file-name {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .commit-box {
+      padding: var(--space-2);
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .workspace-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-base);
+      overflow: hidden;
+    }
+
+    /* Inline Error Banner */
+    .error-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: 10px var(--space-2);
+      background: var(--danger-bg);
+      border-bottom: 1px solid var(--danger-border);
+      font-size: 13px;
+      color: var(--danger-text);
+    }
+
+    .diff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px var(--space-2);
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .diff-scroll {
+      flex: 1;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .diff-line {
+      display: grid;
+      grid-template-columns: 44px 44px 20px minmax(0, 1fr);
+      padding: 0 var(--space-2);
+      white-space: pre;
+    }
+
+    .diff-line.add {
+      background: var(--diff-add-bg);
+      color: var(--diff-add-text);
+    }
+
+    .diff-line.del {
+      background: var(--diff-del-bg);
+      color: var(--diff-del-text);
+    }
+
+    .diff-line.ctx {
+      color: var(--text-secondary);
+    }
+
+    .diff-ln {
+      color: var(--text-muted);
+      user-select: none;
+      text-align: right;
+      padding-right: 12px;
+    }
+
+    .empty-state {
+      padding: var(--space-4) var(--space-3);
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .empty-state-title {
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    /* ================= WORKSPACE: HISTORY & BRANCHES ================= */
+    .branches-rail {
+      width: 240px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-hairline);
+      overflow-y: auto;
+    }
+
+    .branch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px var(--space-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-left: 2px solid transparent;
+      border-bottom: 1px solid var(--border-hairline);
+      width: 100%;
+      text-align: left;
+    }
+
+    .branch-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .branch-item.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-left-color: var(--accent-indicator);
+    }
+
+    .commits-col {
+      width: 340px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-hairline);
+      min-height: 0;
+    }
+
+    .commit-row {
+      padding: 12px var(--space-2);
+      border-bottom: 1px solid var(--border-hairline);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .commit-row:hover {
+      background: var(--bg-elevated);
+    }
+
+    .commit-row.selected {
+      background: var(--bg-elevated);
+      border-left-color: var(--accent-indicator);
+    }
+
+    .commit-msg {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .commit-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .inspector-header {
+      padding: var(--space-2);
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    /* ================= SETTINGS VIEW ================= */
+    .settings-layout {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .settings-nav {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-hairline);
+      padding: var(--space-2) 0;
+    }
+
+    .settings-nav-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px var(--space-2);
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-left: 2px solid transparent;
+    }
+
+    .settings-nav-item.active {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border-left-color: var(--accent-indicator);
+      font-weight: 500;
+    }
+
+    .settings-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-3);
+    }
+
+    .settings-inner {
+      max-width: 600px;
+    }
+
+    .settings-section {
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .settings-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .settings-section h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .settings-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+    }
+
+    .switch[aria-checked="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch[aria-checked="true"]::after {
+      left: 18px;
+      background: var(--accent-text);
+    }
+
+    /* ================= DOCKED COMMAND LOG ================= */
+    .command-log {
+      flex-shrink: 0;
+      background: var(--bg-base);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .command-log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px var(--space-2);
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .command-log-list {
+      max-height: 112px;
+      overflow-y: auto;
+    }
+
+    .command-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: 6px var(--space-2);
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 12px;
+    }
+
+    .command-log-row:last-child {
+      border-bottom: none;
+    }
+
+    .command-code {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .command-note {
+      color: var(--text-secondary);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* ================= SAFETY NET MODAL (<dialog>) ================= */
+    dialog.modal {
+      margin: auto;
+      padding: 0;
+      width: min(520px, calc(100vw - 32px));
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    dialog.modal::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .modal-box {
+      padding: 12px var(--space-2);
+      background: var(--bg-base);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .modal-box-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-3);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar" id="topbar"></header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-view" id="main-view"></main>
+
+    <!-- DOCKED COMMAND LOG (WORKSPACE) -->
+    <section class="command-log hidden" id="command-log-drawer" aria-label="Command log"></section>
+  </div>
+
+  <!-- SAFETY NET CONFIRMATION MODAL -->
+  <dialog class="modal" id="undo-modal" aria-labelledby="undo-modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="undo-modal-title">Undo last commit</h2>
+      <button class="btn btn-ghost" type="button" id="undo-modal-close" aria-label="Close">Close</button>
+    </div>
+    <div class="modal-body">
+      <p class="muted" style="font-size:13px;">
+        Your edited files will stay untouched in your working directory. Only the commit record is removed so you can edit or recommit.
+      </p>
+      <div class="modal-box" id="undo-target-summary"></div>
+      <div class="modal-box">
+        <div class="modal-box-label">Command to run</div>
+        <div class="mono" style="font-size:12px;">git reset --soft HEAD~1</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" type="button" id="undo-cancel-btn">Cancel</button>
+      <button class="btn btn-primary" type="button" id="undo-confirm-btn">Undo commit</button>
+    </div>
+  </dialog>
+
+  <!-- NEW BRANCH MODAL -->
+  <dialog class="modal" id="branch-modal" aria-labelledby="branch-modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="branch-modal-title">New branch</h2>
+      <button class="btn btn-ghost" type="button" id="branch-modal-close" aria-label="Close">Close</button>
+    </div>
+    <form id="branch-form">
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="new-branch-input">Branch name</label>
+          <input class="input mono" id="new-branch-input" placeholder="feat/header-search" required />
+        </div>
+        <div class="modal-box">
+          <div class="modal-box-label">Command to run</div>
+          <div class="mono" style="font-size:12px;" id="branch-cmd-preview">git checkout -b feat/header-search</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" type="button" id="branch-cancel-btn">Cancel</button>
+        <button class="btn btn-primary" type="submit">Create branch</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // ================= IN-MEMORY PROTOTYPE STATE =================
+    const state = {
+      screen: 'home', // 'home' | 'changes' | 'history' | 'settings'
+      activeRepoId: 'my-portfolio-site',
+      repoFilter: '',
+      commitFilter: '',
+      selectedFile: 'src/styles/tokens.css',
+      selectedCommitHash: 'a4f2c19',
+      commitMessage: 'Fix nav bar alignment on narrow screens',
+      cloneUrl: 'https://github.com/octocat/starter-kit.git',
+      cloneDest: 'C:\\Users\\dev\\Projects',
+      cloneStatus: '',
+      cloneLoading: false,
+      pushRejected: true,
+      aheadCount: 2,
+      settingsSavedMsg: '',
+      settings: {
+        userName: 'Alex Dev',
+        userEmail: 'alex@example.com',
+        defaultCloneDir: 'C:\\Users\\dev\\Projects',
+        gitBinary: 'C:\\Program Files\\Git\\cmd\\git.exe',
+        showCommandLog: true,
+        confirmDiscard: true
+      },
+      commandLog: [],
+      repos: [
+        {
+          id: 'my-portfolio-site',
+          name: 'my-portfolio-site',
+          path: 'C:\\Users\\dev\\Projects\\my-portfolio-site',
+          branch: 'main',
+          branches: ['main', 'fix/nav-spacing', 'feat/contact-form'],
+          status: '3 changed files',
+          checking: false
+        },
+        {
+          id: 'recipe-api',
+          name: 'recipe-api',
+          path: 'C:\\Users\\dev\\Projects\\recipe-api',
+          branch: 'fix/auth-timeout',
+          branches: ['main', 'fix/auth-timeout'],
+          status: 'Checking remote...',
+          checking: true
+        },
+        {
+          id: 'budget-cli',
+          name: 'budget-cli',
+          path: 'C:\\Users\\dev\\Projects\\budget-cli',
+          branch: 'main',
+          branches: ['main'],
+          status: '1 commit ahead',
+          checking: false
+        },
+        {
+          id: 'notes-archive',
+          name: 'notes-archive',
+          path: 'C:\\Users\\dev\\Projects\\notes-archive',
+          branch: 'main',
+          branches: ['main'],
+          status: 'Clean working tree',
+          checking: false
+        }
+      ],
+      changedFiles: [
+        {
+          path: 'src/styles/tokens.css',
+          status: 'M',
+          staged: true,
+          additions: 4,
+          deletions: 2,
+          diff: [
+            { old: 1, new: 1, type: 'ctx', text: ':root {' },
+            { old: 2, new: 2, type: 'ctx', text: '  --bg-base: #111214;' },
+            { old: 3, new: '', type: 'del', text: '  --space-2: 12px;' },
+            { old: 4, new: '', type: 'del', text: '  --border-hairline: #333742;' },
+            { old: '', new: 3, type: 'add', text: '  --space-1: 8px;' },
+            { old: '', new: 4, type: 'add', text: '  --space-2: 16px;' },
+            { old: '', new: 5, type: 'add', text: '  --border-hairline: #2A2D35;' },
+            { old: '', new: 6, type: 'add', text: '  --accent: #0F766E;' },
+            { old: 5, new: 7, type: 'ctx', text: '}' }
+          ]
+        },
+        {
+          path: 'src/App.tsx',
+          status: 'M',
+          staged: true,
+          additions: 3,
+          deletions: 1,
+          diff: [
+            { old: 18, new: 18, type: 'ctx', text: 'export function NavBar({ repoName }: Props) {' },
+            { old: 19, new: '', type: 'del', text: '  return <header className="nav flex-wrap">{repoName}</header>;' },
+            { old: '', new: 19, type: 'add', text: '  return (' },
+            { old: '', new: 20, type: 'add', text: '    <header className="nav-bar">{repoName}</header>' },
+            { old: '', new: 21, type: 'add', text: '  );' },
+            { old: 20, new: 22, type: 'ctx', text: '}' }
+          ]
+        },
+        {
+          path: 'README.md',
+          status: 'A',
+          staged: false,
+          additions: 3,
+          deletions: 0,
+          diff: [
+            { old: '', new: 1, type: 'add', text: '# my-portfolio-site' },
+            { old: '', new: 2, type: 'add', text: '' },
+            { old: '', new: 3, type: 'add', text: 'Run locally with `npm run dev`.' }
+          ]
+        }
+      ],
+      commits: [
+        {
+          hash: 'a4f2c19',
+          message: 'Add 8px spacing tokens to stylesheet',
+          author: 'Alex Dev',
+          time: '12m ago',
+          date: 'Jan 2, 2027 · 01:12',
+          branch: 'main',
+          files: ['src/styles/tokens.css', 'src/App.tsx'],
+          stats: '2 files changed, +14 -5',
+          restorableFiles: [
+            {
+              path: 'src/styles/layout.css',
+              status: 'M',
+              staged: true,
+              additions: 2,
+              deletions: 1,
+              diff: [
+                { old: 10, new: 10, type: 'ctx', text: '.container {' },
+                { old: 11, new: '', type: 'del', text: '  gap: 14px;' },
+                { old: '', new: 11, type: 'add', text: '  gap: var(--space-2);' },
+                { old: '', new: 12, type: 'add', text: '  padding: var(--space-3);' },
+                { old: 12, new: 13, type: 'ctx', text: '}' }
+              ]
+            }
+          ]
+        },
+        {
+          hash: '9c3e80b',
+          message: 'Update README with local dev steps',
+          author: 'Alex Dev',
+          time: '2h ago',
+          date: 'Jan 1, 2027 · 23:05',
+          branch: 'main',
+          files: ['README.md'],
+          stats: '1 file changed, +18 -2'
+        },
+        {
+          hash: '71d04fa',
+          message: 'Set up Express backend for git status',
+          author: 'Alex Dev',
+          time: 'yesterday',
+          date: 'Jan 1, 2027 · 15:40',
+          branch: 'main',
+          files: ['server/index.js', 'server/git.js'],
+          stats: '2 files changed, +84 -0'
+        },
+        {
+          hash: '10a9c3d',
+          message: 'Initial commit',
+          author: 'Alex Dev',
+          time: '3 days ago',
+          date: 'Dec 30, 2026 · 19:20',
+          branch: 'main',
+          files: ['package.json', 'index.html'],
+          stats: '2 files changed, +42 -0'
+        }
+      ]
+    };
+
+    // Simulate realistic remote check finishing on recipe-api
+    setTimeout(() => {
+      const r = state.repos.find((x) => x.id === 'recipe-api');
+      if (r && r.checking) {
+        r.checking = false;
+        r.status = 'Up to date with origin';
+        if (state.screen === 'home') render();
+      }
+    }, 2400);
+
+    function activeRepo() {
+      return state.repos.find((r) => r.id === state.activeRepoId) || state.repos[0];
+    }
+
+    function logCommand(cmd, note) {
+      state.commandLog.unshift({ cmd, note });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function randomHash() {
+      return Math.random().toString(16).slice(2, 9);
+    }
+
+    // ================= RENDER TOPBAR =================
+    function renderTopbar() {
+      const el = document.getElementById('topbar');
+      const repo = activeRepo();
+
+      if (state.screen === 'home') {
+        el.innerHTML = `
+          <div class="topbar-left">
+            <span class="wordmark">GitBuddy</span>
+          </div>
+          <div class="topbar-right">
+            <span class="mono dim" style="font-size:12px;">git 2.47.1</span>
+            <button class="btn" id="nav-settings">Settings</button>
+          </div>
+        `;
+        document.getElementById('nav-settings').onclick = () => {
+          state.screen = 'settings';
+          render();
+        };
+        return;
+      }
+
+      if (state.screen === 'settings') {
+        el.innerHTML = `
+          <div class="topbar-left">
+            <button class="btn btn-ghost" id="nav-home">← Repositories</button>
+            <div class="divider-v"></div>
+            <span class="wordmark">Settings</span>
+          </div>
+          <div class="topbar-right">
+            <span class="mono dim" style="font-size:12px;">git 2.47.1</span>
+          </div>
+        `;
+        document.getElementById('nav-home').onclick = () => {
+          state.screen = 'home';
+          render();
+        };
+        return;
+      }
+
+      // Workspace topbar (Changes / History)
+      el.innerHTML = `
+        <div class="topbar-left">
+          <button class="btn btn-ghost" id="nav-home">← Repositories</button>
+          <div class="divider-v"></div>
+          <span class="wordmark">GitBuddy</span>
+          <span class="breadcrumb">Projects / ${escapeHtml(repo.name)}</span>
+          <div class="divider-v"></div>
+          <nav class="tabs" aria-label="Workspace views">
+            <button class="tab-btn ${state.screen === 'changes' ? 'active' : ''}" id="tab-changes">
+              Changes <span class="mono muted">(${state.changedFiles.length})</span>
+            </button>
+            <button class="tab-btn ${state.screen === 'history' ? 'active' : ''}" id="tab-history">
+              History
+            </button>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <select class="select mono" id="branch-select" aria-label="Current branch" style="width:auto; min-width:140px;">
+            ${repo.branches.map((b) => `<option value="${escapeHtml(b)}" ${b === repo.branch ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
+          </select>
+          <button class="btn" id="btn-pull">Pull</button>
+          <button class="btn" id="btn-push" ${state.aheadCount === 0 ? 'disabled' : ''}>
+            Push${state.aheadCount > 0 ? ` (${state.aheadCount})` : ''}
+          </button>
+          <button class="btn btn-ghost" id="nav-settings">Settings</button>
+        </div>
+      `;
+
+      document.getElementById('nav-home').onclick = () => { state.screen = 'home'; render(); };
+      document.getElementById('nav-settings').onclick = () => { state.screen = 'settings'; render(); };
+      document.getElementById('tab-changes').onclick = () => { state.screen = 'changes'; render(); };
+      document.getElementById('tab-history').onclick = () => {
+        state.screen = 'history';
+        logCommand(`git log --oneline -n 20`, `Loaded ${state.commits.length} commits on ${repo.branch}`);
+        render();
+      };
+
+      document.getElementById('branch-select').onchange = (e) => {
+        repo.branch = e.target.value;
+        logCommand(`git checkout ${repo.branch}`, `Switched working tree to ${repo.branch}`);
+        render();
+      };
+
+      document.getElementById('btn-pull').onclick = () => {
+        state.pushRejected = false;
+        logCommand(`git pull --rebase origin ${repo.branch}`, `Fetched and rebased latest remote commits`);
+        render();
+      };
+
+      document.getElementById('btn-push').onclick = () => {
+        if (state.pushRejected) {
+          logCommand(`git push origin ${repo.branch}`, `Rejected: remote ${repo.branch} has new commits`);
+          render();
+          return;
+        }
+        const pushed = state.aheadCount;
+        state.aheadCount = 0;
+        logCommand(`git push origin ${repo.branch}`, `Pushed ${pushed} commit(s) to origin/${repo.branch}`);
+        render();
+      };
+    }
+
+    // ================= RENDER HOME =================
+    function renderHome(container) {
+      const filtered = state.repos.filter((r) =>
+        (r.name + ' ' + r.path).toLowerCase().includes(state.repoFilter.toLowerCase())
+      );
+
+      container.innerHTML = `
+        <div class="home-grid">
+          <section class="panel" aria-label="Repositories">
+            <div class="panel-header">
+              <div class="panel-title">Repositories <span class="mono muted" style="font-weight:400; margin-left:6px;">${filtered.length}</span></div>
+              <input class="input" id="repo-filter" placeholder="Filter by name or path..." value="${escapeHtml(state.repoFilter)}" style="max-width:240px;" />
+            </div>
+            <div>
+              ${filtered.length === 0 ? `
+                <div class="empty-state">
+                  <div class="empty-state-title">No matching repositories</div>
+                  <div>Try clearing the filter or clone a repository on the right.</div>
+                </div>
+              ` : filtered.map((r) => `
+                <div class="repo-row">
+                  <div style="min-width:0;">
+                    <div class="repo-name">${escapeHtml(r.name)}</div>
+                    <div class="repo-path">${escapeHtml(r.path)}</div>
+                  </div>
+                  <div class="repo-branch">${escapeHtml(r.branch)}</div>
+                  <div class="repo-status">${escapeHtml(r.status)}</div>
+                  <button class="btn open-repo-btn" data-id="${escapeHtml(r.id)}">Open</button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <aside class="home-side">
+            <section class="panel">
+              <div class="panel-header">
+                <div class="panel-title">Clone repository</div>
+              </div>
+              <form class="panel-body" id="clone-form">
+                <div class="field-group">
+                  <label class="field-label" for="clone-url">Repository URL</label>
+                  <input class="input mono" id="clone-url" value="${escapeHtml(state.cloneUrl)}" placeholder="https://github.com/user/repo.git" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="clone-dest">Destination</label>
+                  <input class="input mono" id="clone-dest" value="${escapeHtml(state.cloneDest)}" />
+                </div>
+                <button class="btn btn-primary btn-full" type="submit" ${state.cloneLoading ? 'disabled' : ''}>
+                  ${state.cloneLoading ? 'Cloning repository...' : 'Clone repository'}
+                </button>
+                ${state.cloneStatus ? `<div class="inline-msg ${state.cloneStatus.startsWith('Error') ? 'error' : ''}">${escapeHtml(state.cloneStatus)}</div>` : ''}
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-body">
+                <div class="panel-title" style="margin-bottom:4px;">Open local folder</div>
+                <p class="muted" style="font-size:12px; margin-bottom:12px;">Select an existing Git repository on this machine.</p>
+                <button class="btn btn-full" id="browse-local-btn">Browse folder...</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div class="panel-title">Command log</div>
+              </div>
+              <div class="panel-body">
+                ${state.commandLog.length === 0 ? `
+                  <p class="dim" style="font-size:12px;">No Git commands run in this session yet. Commands executed by your actions will appear here.</p>
+                ` : state.commandLog.slice(0, 3).map((item) => `
+                  <div style="padding:4px 0; border-bottom:1px solid var(--border-hairline);">
+                    <div class="mono" style="font-size:11px;">${escapeHtml(item.cmd)}</div>
+                    <div class="muted" style="font-size:11px;">${escapeHtml(item.note)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </aside>
+        </div>
+      `;
+
+      const filterEl = document.getElementById('repo-filter');
+      filterEl.oninput = (e) => {
+        state.repoFilter = e.target.value;
+        render();
+        const next = document.getElementById('repo-filter');
+        next.focus();
+        next.setSelectionRange(next.value.length, next.value.length);
+      };
+
+      document.querySelectorAll('.open-repo-btn').forEach((btn) => {
+        btn.onclick = () => {
+          state.activeRepoId = btn.dataset.id;
+          state.screen = 'changes';
+          logCommand(`git status --short`, `Loaded working tree for ${activeRepo().name}`);
+          render();
+        };
+      });
+
+      document.getElementById('clone-form').onsubmit = (e) => {
+        e.preventDefault();
+        state.cloneUrl = document.getElementById('clone-url').value.trim();
+        state.cloneDest = document.getElementById('clone-dest').value.trim();
+        if (!state.cloneUrl) {
+          state.cloneStatus = 'Error: enter a Git repository URL first.';
+          render();
+          return;
+        }
+        state.cloneLoading = true;
+        state.cloneStatus = '';
+        render();
+
+        setTimeout(() => {
+          const name = state.cloneUrl.split('/').pop().replace(/\.git$/, '') || 'cloned-repo';
+          const newId = name + '-' + Date.now();
+          state.repos.unshift({
+            id: newId,
+            name,
+            path: `${state.cloneDest}\\${name}`,
+            branch: 'main',
+            branches: ['main'],
+            status: 'Clean working tree',
+            checking: false
+          });
+          state.cloneLoading = false;
+          state.cloneStatus = `Cloned ${name} into ${state.cloneDest}`;
+          logCommand(`git clone ${state.cloneUrl}`, `Cloned repository into ${name}`);
+          render();
+        }, 700);
+      };
+
+      document.getElementById('browse-local-btn').onclick = () => {
+        state.activeRepoId = 'my-portfolio-site';
+        state.screen = 'changes';
+        logCommand(`git status --short`, `Opened local folder my-portfolio-site`);
+        render();
+      };
+    }
+
+    // ================= RENDER WORKSPACE: CHANGES =================
+    function renderChanges(container) {
+      const stagedCount = state.changedFiles.filter((f) => f.staged).length;
+      const activeFile = state.changedFiles.find((f) => f.path === state.selectedFile) || state.changedFiles[0] || null;
+
+      container.innerHTML = `
+        <div class="workspace-body">
+          <aside class="sidebar-rail">
+            <div class="rail-header">
+              <span>Changed files</span>
+              <span class="mono muted">${state.changedFiles.length}</span>
+            </div>
+            <div class="file-list">
+              ${state.changedFiles.length === 0 ? `
+                <div class="empty-state">
+                  <div class="empty-state-title">Clean working tree</div>
+                  <div>No uncommitted file changes.</div>
+                </div>
+              ` : state.changedFiles.map((f) => `
+                <div class="file-row ${activeFile && activeFile.path === f.path ? 'selected' : ''}" data-path="${escapeHtml(f.path)}">
+                  <input type="checkbox" class="stage-checkbox" data-path="${escapeHtml(f.path)}" ${f.staged ? 'checked' : ''} aria-label="Stage ${escapeHtml(f.path)}" />
+                  <span class="file-name">${escapeHtml(f.path)}</span>
+                  <span class="file-status">${escapeHtml(f.status)}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="commit-box">
+              <label class="field-label" for="commit-msg-input" style="margin-bottom:2px;">Commit message</label>
+              <input class="input" id="commit-msg-input" placeholder="Describe what changed..." value="${escapeHtml(state.commitMessage)}" />
+              <button class="btn btn-primary btn-full" id="btn-commit" ${stagedCount === 0 || !state.commitMessage.trim() ? 'disabled' : ''}>
+                Save snapshot${stagedCount > 0 ? ` (${stagedCount})` : ''}
+              </button>
+              <button class="btn btn-full" id="btn-open-undo" ${state.commits.length === 0 ? 'disabled' : ''}>
+                Undo last commit
+              </button>
+            </div>
+          </aside>
+
+          <section class="workspace-main">
+            ${state.pushRejected ? `
+              <div class="error-banner" role="alert">
+                <span>Push rejected: remote main has 1 new commit. Pull remote changes before pushing.</span>
+                <button class="btn" id="banner-pull-btn">Pull now</button>
+              </div>
+            ` : ''}
+
+            ${!activeFile ? `
+              <div class="empty-state">
+                <div class="empty-state-title">No file selected</div>
+                <div>All local changes are committed. Switch to History to inspect recent commits, or click Undo last commit to reopen the previous snapshot.</div>
+              </div>
+            ` : `
+              <div class="diff-header">
+                <span>${escapeHtml(activeFile.path)}</span>
+                <span class="muted">+${activeFile.additions} -${activeFile.deletions}</span>
+              </div>
+              <div class="diff-scroll">
+                ${activeFile.diff.map((line) => `
+                  <div class="diff-line ${line.type}">
+                    <span class="diff-ln">${line.old}</span>
+                    <span class="diff-ln">${line.new}</span>
+                    <span>${line.type === 'add' ? '+' : line.type === 'del' ? '-' : ' '}</span>
+                    <span>${escapeHtml(line.text)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+
+      document.querySelectorAll('.file-row').forEach((row) => {
+        row.onclick = (e) => {
+          if (e.target.classList.contains('stage-checkbox')) return;
+          state.selectedFile = row.dataset.path;
+          render();
+        };
+      });
+
+      document.querySelectorAll('.stage-checkbox').forEach((cb) => {
+        cb.onchange = () => {
+          const f = state.changedFiles.find((x) => x.path === cb.dataset.path);
+          if (!f) return;
+          f.staged = cb.checked;
+          logCommand(
+            f.staged ? `git add ${f.path}` : `git restore --staged ${f.path}`,
+            f.staged ? `Staged ${f.path} for the next commit` : `Unstaged ${f.path}`
+          );
+          render();
+        };
+      });
+
+      const msgInput = document.getElementById('commit-msg-input');
+      msgInput.oninput = (e) => {
+        state.commitMessage = e.target.value;
+        const commitBtn = document.getElementById('btn-commit');
+        commitBtn.disabled = stagedCount === 0 || !state.commitMessage.trim();
+      };
+
+      document.getElementById('btn-commit').onclick = () => {
+        const staged = state.changedFiles.filter((f) => f.staged);
+        if (staged.length === 0 || !state.commitMessage.trim()) return;
+        const hash = randomHash();
+        const repo = activeRepo();
+        const msg = state.commitMessage.trim();
+
+        state.commits.unshift({
+          hash,
+          message: msg,
+          author: state.settings.userName,
+          time: 'just now',
+          date: 'Jan 2, 2027 · 01:41',
+          branch: repo.branch,
+          files: staged.map((f) => f.path),
+          stats: `${staged.length} file(s) changed`,
+          restorableFiles: staged
+        });
+
+        state.changedFiles = state.changedFiles.filter((f) => !f.staged);
+        state.selectedFile = state.changedFiles[0]?.path || '';
+        state.selectedCommitHash = hash;
+        state.commitMessage = '';
+        state.aheadCount += 1;
+        repo.status = state.changedFiles.length === 0
+          ? `${state.aheadCount} commit(s) ahead`
+          : `${state.changedFiles.length} changed file(s)`;
+
+        logCommand(`git add ${staged.map((f) => f.path).join(' ')}`, `Staged ${staged.length} file(s)`);
+        logCommand(`git commit -m "${msg}"`, `Created commit ${hash} on ${repo.branch}`);
+        render();
+      };
+
+      document.getElementById('btn-open-undo').onclick = () => openUndoModal();
+
+      const bannerPull = document.getElementById('banner-pull-btn');
+      if (bannerPull) {
+        bannerPull.onclick = () => {
+          state.pushRejected = false;
+          logCommand(`git pull --rebase origin ${activeRepo().branch}`, `Pulled 1 remote commit; ready to push`);
+          render();
+        };
+      }
+    }
+
+    // ================= RENDER WORKSPACE: HISTORY =================
+    function renderHistory(container) {
+      const repo = activeRepo();
+      const filtered = state.commits.filter((c) =>
+        (c.message + ' ' + c.hash).toLowerCase().includes(state.commitFilter.toLowerCase())
+      );
+      const selected = filtered.find((c) => c.hash === state.selectedCommitHash) || filtered[0] || null;
+
+      container.innerHTML = `
+        <div class="workspace-body">
+          <aside class="branches-rail">
+            <div class="rail-header">
+              <span>Branches</span>
+              <button class="btn btn-primary" id="btn-new-branch" style="height:26px; padding:0 8px; font-size:12px;">New branch</button>
+            </div>
+            <div>
+              ${repo.branches.map((b) => `
+                <button class="branch-item ${b === repo.branch ? 'active' : ''}" data-branch="${escapeHtml(b)}">
+                  <span>${escapeHtml(b)}</span>
+                  ${b === repo.branch ? '<span class="dim" style="font-family:var(--font-sans); font-size:11px;">current</span>' : ''}
+                </button>
+              `).join('')}
+            </div>
+            <div class="rail-header" style="margin-top:8px; border-top:1px solid var(--border-hairline);">
+              <span class="muted">Remote branches</span>
+            </div>
+            <div class="branch-item" style="cursor:default;">
+              <span class="dim">origin/main</span>
+            </div>
+          </aside>
+
+          <section class="commits-col">
+            <div class="rail-header" style="gap:8px;">
+              <span>Commit history</span>
+              <input class="input" id="commit-filter" placeholder="Filter commits..." value="${escapeHtml(state.commitFilter)}" style="max-width:160px; height:28px;" />
+            </div>
+            <div class="file-list">
+              ${filtered.length === 0 ? `
+                <div class="empty-state">
+                  <div class="empty-state-title">No matching commits</div>
+                  <div>Try a different search term.</div>
+                </div>
+              ` : filtered.map((c) => `
+                <div class="commit-row ${selected && selected.hash === c.hash ? 'selected' : ''}" data-hash="${escapeHtml(c.hash)}">
+                  <div class="commit-msg">${escapeHtml(c.message)}</div>
+                  <div class="commit-meta">
+                    <span class="mono">${escapeHtml(c.hash)}</span>
+                    <span>·</span>
+                    <span>${escapeHtml(c.author)}</span>
+                    <span>·</span>
+                    <span>${escapeHtml(c.time)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="workspace-main">
+            ${!selected ? `
+              <div class="empty-state">Select a commit to inspect its files.</div>
+            ` : `
+              <div class="inspector-header">
+                <div>
+                  <div style="font-size:15px; font-weight:600; margin-bottom:4px;">${escapeHtml(selected.message)}</div>
+                  <div class="mono muted" style="font-size:12px;">${escapeHtml(selected.hash)} · ${escapeHtml(selected.date)} · ${escapeHtml(selected.stats)}</div>
+                </div>
+                <button class="btn" id="btn-history-undo">Undo last commit</button>
+              </div>
+              <div style="padding:12px 16px; border-bottom:1px solid var(--border-hairline); background:var(--bg-panel);">
+                <div class="muted" style="font-size:12px; margin-bottom:6px;">Changed files</div>
+                ${selected.files.map((f) => `<div class="mono" style="font-size:12px; padding:2px 0;">${escapeHtml(f)}</div>`).join('')}
+              </div>
+              <div class="diff-scroll">
+                <div class="diff-line ctx"><span class="diff-ln">10</span><span class="diff-ln">10</span><span> </span><span>.container {</span></div>
+                <div class="diff-line del"><span class="diff-ln">11</span><span class="diff-ln"></span><span>-</span><span>  gap: 14px;</span></div>
+                <div class="diff-line add"><span class="diff-ln"></span><span class="diff-ln">11</span><span>+</span><span>  gap: var(--space-2);</span></div>
+                <div class="diff-line add"><span class="diff-ln"></span><span class="diff-ln">12</span><span>+</span><span>  padding: var(--space-3);</span></div>
+                <div class="diff-line ctx"><span class="diff-ln">12</span><span class="diff-ln">13</span><span> </span><span>}</span></div>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+
+      document.querySelectorAll('.branch-item[data-branch]').forEach((btn) => {
+        btn.onclick = () => {
+          repo.branch = btn.dataset.branch;
+          logCommand(`git checkout ${repo.branch}`, `Switched branch to ${repo.branch}`);
+          render();
+        };
+      });
+
+      document.querySelectorAll('.commit-row').forEach((row) => {
+        row.onclick = () => {
+          state.selectedCommitHash = row.dataset.hash;
+          render();
+        };
+      });
+
+      const filterEl = document.getElementById('commit-filter');
+      filterEl.oninput = (e) => {
+        state.commitFilter = e.target.value;
+        render();
+        const next = document.getElementById('commit-filter');
+        next.focus();
+        next.setSelectionRange(next.value.length, next.value.length);
+      };
+
+      document.getElementById('btn-new-branch').onclick = () => {
+        const modal = document.getElementById('branch-modal');
+        const input = document.getElementById('new-branch-input');
+        input.value = '';
+        document.getElementById('branch-cmd-preview').textContent = 'git checkout -b <branch-name>';
+        modal.showModal();
+      };
+
+      const undoBtn = document.getElementById('btn-history-undo');
+      if (undoBtn) undoBtn.onclick = () => openUndoModal();
+    }
+
+    // ================= RENDER SETTINGS =================
+    function renderSettings(container) {
+      const s = state.settings;
+      container.innerHTML = `
+        <div class="settings-layout">
+          <nav class="settings-nav" aria-label="Settings sections">
+            <button class="settings-nav-item active" type="button">Git identity</button>
+            <button class="settings-nav-item" type="button">Workspace &amp; paths</button>
+            <button class="settings-nav-item" type="button">Command log</button>
+          </nav>
+          <div class="settings-content">
+            <form class="settings-inner" id="settings-form">
+              <section class="settings-section">
+                <h2>Git identity</h2>
+                <p class="settings-desc">Used to author your commits locally. Matches <span class="mono">git config --global user.name</span> and <span class="mono">user.email</span>.</p>
+                <div class="field-group">
+                  <label class="field-label" for="set-name">Name</label>
+                  <input class="input" id="set-name" value="${escapeHtml(s.userName)}" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="set-email">Email</label>
+                  <input class="input mono" id="set-email" value="${escapeHtml(s.userEmail)}" />
+                </div>
+                <div class="modal-box">
+                  <div class="modal-box-label">Live config preview</div>
+                  <div class="mono" id="config-preview" style="font-size:12px;">git config --global user.name "${escapeHtml(s.userName)}"</div>
+                </div>
+              </section>
+
+              <section class="settings-section">
+                <h2>Workspace &amp; paths</h2>
+                <div class="field-group">
+                  <label class="field-label" for="set-clone-dir">Default clone folder</label>
+                  <input class="input mono" id="set-clone-dir" value="${escapeHtml(s.defaultCloneDir)}" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="set-git-bin">Git executable <span class="dim" style="font-weight:400;">— Detected</span></label>
+                  <input class="input mono" id="set-git-bin" value="${escapeHtml(s.gitBinary)}" readonly />
+                </div>
+              </section>
+
+              <section class="settings-section">
+                <h2>Command log</h2>
+                <div class="toggle-row">
+                  <div>
+                    <div style="font-size:13px; font-weight:500;">Show command log drawer by default</div>
+                    <div class="muted" style="font-size:12px;">Displays each Git command executed by the UI along with a short note.</div>
+                  </div>
+                  <button type="button" class="switch" id="toggle-log" role="switch" aria-checked="${s.showCommandLog}"></button>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <div style="font-size:13px; font-weight:500;">Confirm before discarding file changes</div>
+                    <div class="muted" style="font-size:12px;">Opens a confirmation modal with the exact Git command before reverting edits.</div>
+                  </div>
+                  <button type="button" class="switch" id="toggle-confirm" role="switch" aria-checked="${s.confirmDiscard}"></button>
+                </div>
+              </section>
+
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button class="btn btn-primary" type="submit">Save settings</button>
+                <button class="btn" type="button" id="btn-reset-settings">Reset</button>
+                ${state.settingsSavedMsg ? `<span class="muted" style="font-size:12px; margin-left:8px;">${escapeHtml(state.settingsSavedMsg)}</span>` : ''}
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      const nameInput = document.getElementById('set-name');
+      nameInput.oninput = () => {
+        document.getElementById('config-preview').textContent = `git config --global user.name "${nameInput.value}"`;
+      };
+
+      document.getElementById('toggle-log').onclick = () => {
+        state.settings.showCommandLog = !state.settings.showCommandLog;
+        render();
+      };
+
+      document.getElementById('toggle-confirm').onclick = () => {
+        state.settings.confirmDiscard = !state.settings.confirmDiscard;
+        render();
+      };
+
+      document.getElementById('settings-form').onsubmit = (e) => {
+        e.preventDefault();
+        state.settings.userName = document.getElementById('set-name').value.trim() || 'Alex Dev';
+        state.settings.userEmail = document.getElementById('set-email').value.trim() || 'alex@example.com';
+        state.settings.defaultCloneDir = document.getElementById('set-clone-dir').value.trim();
+        state.cloneDest = state.settings.defaultCloneDir;
+        state.settingsSavedMsg = 'Settings saved';
+        logCommand(`git config --global user.name "${state.settings.userName}"`, 'Updated global Git author name');
+        render();
+      };
+
+      document.getElementById('btn-reset-settings').onclick = () => {
+        state.settings.userName = 'Alex Dev';
+        state.settings.userEmail = 'alex@example.com';
+        state.settings.showCommandLog = true;
+        state.settings.confirmDiscard = true;
+        state.settingsSavedMsg = 'Reset to defaults';
+        render();
+      };
+    }
+
+    // ================= RENDER DOCKED COMMAND LOG =================
+    function renderCommandLog() {
+      const drawer = document.getElementById('command-log-drawer');
+      const inWorkspace = state.screen === 'changes' || state.screen === 'history';
+      if (!inWorkspace || !state.settings.showCommandLog) {
+        drawer.classList.add('hidden');
+        return;
+      }
+
+      drawer.classList.remove('hidden');
+      drawer.innerHTML = `
+        <div class="command-log-header">
+          <span>Command log</span>
+          <span class="mono dim" style="font-weight:400;">${state.commandLog.length} executed</span>
+        </div>
+        <div class="command-log-list">
+          ${state.commandLog.length === 0 ? `
+            <div class="command-log-row">
+              <span class="dim">No commands run yet. Stage a file, commit, or switch branches to see the exact Git command.</span>
+            </div>
+          ` : state.commandLog.map((entry) => `
+            <div class="command-log-row">
+              <span class="command-code">${escapeHtml(entry.cmd)}</span>
+              <span class="command-note">${escapeHtml(entry.note)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ================= MODALS =================
+    function openUndoModal() {
+      const latest = state.commits[0];
+      if (!latest) return;
+      document.getElementById('undo-target-summary').innerHTML = `
+        <div class="modal-box-label">Commit to undo</div>
+        <div style="font-size:13px; font-weight:500;">
+          <span class="mono muted" style="margin-right:8px;">${escapeHtml(latest.hash)}</span>${escapeHtml(latest.message)}
+        </div>
+        <div class="dim" style="font-size:12px; margin-top:2px;">
+          ${latest.files.length} file(s) · saved ${escapeHtml(latest.time)} on ${escapeHtml(latest.branch)}
+        </div>
+      `;
+      document.getElementById('undo-modal').showModal();
+    }
+
+    document.getElementById('undo-modal-close').onclick = () => document.getElementById('undo-modal').close();
+    document.getElementById('undo-cancel-btn').onclick = () => document.getElementById('undo-modal').close();
+    document.getElementById('undo-confirm-btn').onclick = () => {
+      const popped = state.commits.shift();
+      if (popped) {
+        if (popped.restorableFiles && popped.restorableFiles.length) {
+          state.changedFiles = [...popped.restorableFiles, ...state.changedFiles];
+        } else {
+          state.changedFiles.unshift({
+            path: popped.files[0] || 'src/index.ts',
+            status: 'M',
+            staged: true,
+            additions: 3,
+            deletions: 1,
+            diff: [
+              { old: 1, new: '', type: 'del', text: '// previous version' },
+              { old: '', new: 1, type: 'add', text: `// restored from ${popped.hash}` }
+            ]
+          });
+        }
+        state.selectedFile = state.changedFiles[0].path;
+        state.commitMessage = popped.message;
+        state.aheadCount = Math.max(0, state.aheadCount - 1);
+        state.selectedCommitHash = state.commits[0]?.hash || '';
+        logCommand('git reset --soft HEAD~1', `Undid commit ${popped.hash}; kept edits in working tree`);
+        state.screen = 'changes';
+      }
+      document.getElementById('undo-modal').close();
+      render();
+    };
+
+    document.getElementById('branch-modal-close').onclick = () => document.getElementById('branch-modal').close();
+    document.getElementById('branch-cancel-btn').onclick = () => document.getElementById('branch-modal').close();
+    document.getElementById('new-branch-input').oninput = (e) => {
+      const clean = e.target.value.trim().replace(/\s+/g, '-') || '<branch-name>';
+      document.getElementById('branch-cmd-preview').textContent = `git checkout -b ${clean}`;
+    };
+    document.getElementById('branch-form').onsubmit = (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('new-branch-input').value.trim().replace(/\s+/g, '-');
+      if (!raw) return;
+      const repo = activeRepo();
+      if (!repo.branches.includes(raw)) repo.branches.push(raw);
+      repo.branch = raw;
+      logCommand(`git checkout -b ${raw}`, `Created and switched to branch ${raw}`);
+      document.getElementById('branch-modal').close();
+      render();
+    };
+
+    // ================= MASTER RENDER =================
+    function render() {
+      renderTopbar();
+      const main = document.getElementById('main-view');
+      if (state.screen === 'home') renderHome(main);
+      else if (state.screen === 'changes') renderChanges(main);
+      else if (state.screen === 'history') renderHistory(main);
+      else if (state.screen === 'settings') renderSettings(main);
+      renderCommandLog();
+    }
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (['home', 'changes', 'history', 'settings'].includes(initialHash)) {
+      state.screen = initialHash;
+    }
+    render();
+  </script>
+</body>
+</html>

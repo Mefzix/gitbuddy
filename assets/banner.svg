@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" width="1200" height="200" role="img" aria-label="GitBuddy — A local Git UI that explains what it runs.">
+  <style>
+    .step-1 { animation: cycle1 12s infinite; }
+    .step-2 { animation: cycle2 12s infinite; opacity: 0; }
+    .step-3 { animation: cycle3 12s infinite; opacity: 0; }
+    .step-4 { animation: cycle4 12s infinite; opacity: 0; }
+
+    .bar-1 { animation: bar1 12s infinite; }
+    .bar-2 { animation: bar2 12s infinite; }
+    .bar-3 { animation: bar3 12s infinite; }
+    .bar-4 { animation: bar4 12s infinite; }
+
+    .cursor { animation: blink 1s steps(1, end) infinite; }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes cycle1 {
+      0%, 22% { opacity: 1; transform: translateY(0); }
+      25%, 97% { opacity: 0; transform: translateY(-4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cycle2 {
+      0%, 24% { opacity: 0; transform: translateY(4px); }
+      27%, 47% { opacity: 1; transform: translateY(0); }
+      50%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes cycle3 {
+      0%, 49% { opacity: 0; transform: translateY(4px); }
+      52%, 72% { opacity: 1; transform: translateY(0); }
+      75%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes cycle4 {
+      0%, 74% { opacity: 0; transform: translateY(4px); }
+      77%, 97% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-4px); }
+    }
+
+    @keyframes bar1 {
+      0%, 24% { fill: #14B8A6; }
+      25%, 100% { fill: #2A2D35; }
+    }
+    @keyframes bar2 {
+      0%, 24% { fill: #2A2D35; }
+      25%, 49% { fill: #14B8A6; }
+      50%, 100% { fill: #2A2D35; }
+    }
+    @keyframes bar3 {
+      0%, 49% { fill: #2A2D35; }
+      50%, 74% { fill: #14B8A6; }
+      75%, 100% { fill: #2A2D35; }
+    }
+    @keyframes bar4 {
+      0%, 74% { fill: #2A2D35; }
+      75%, 100% { fill: #14B8A6; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .step-1, .step-2, .step-3, .step-4,
+      .bar-1, .bar-2, .bar-3, .bar-4,
+      .cursor { animation: none; }
+      .step-1 { opacity: 1; }
+      .step-2, .step-3, .step-4 { opacity: 0; }
+      .bar-1 { fill: #14B8A6; }
+    }
+  </style>
+
+  <!-- Base Surface -->
+  <rect width="1200" height="200" rx="8" fill="#111214" />
+  <rect x="0.5" y="0.5" width="1199" height="199" rx="8" fill="none" stroke="#2A2D35" stroke-width="1" />
+
+  <!-- Left Title Block -->
+  <rect x="56" y="56" width="3" height="88" fill="#14B8A6" />
+  <text x="80" y="96" fill="#E5E7EB" font-family="'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif" font-size="40" font-weight="600" letter-spacing="-0.8">GitBuddy</text>
+  <text x="80" y="134" fill="#9CA3AF" font-family="'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif" font-size="18">A local Git UI that explains what it runs.</text>
+
+  <!-- Right Flat Command Preview Box -->
+  <rect x="688" y="44" width="464" height="112" rx="6" fill="#16181C" stroke="#2A2D35" stroke-width="1" />
+  <line x1="688" y1="76" x2="1152" y2="76" stroke="#2A2D35" stroke-width="1" />
+  <text x="708" y="64" fill="#6B7280" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">COMMAND LOG</text>
+
+  <!-- 4-step progress segments -->
+  <rect class="bar-1" x="1044" y="58" width="20" height="3" rx="1" fill="#14B8A6" />
+  <rect class="bar-2" x="1068" y="58" width="20" height="3" rx="1" fill="#2A2D35" />
+  <rect class="bar-3" x="1092" y="58" width="20" height="3" rx="1" fill="#2A2D35" />
+  <rect class="bar-4" x="1116" y="58" width="20" height="3" rx="1" fill="#2A2D35" />
+
+  <!-- Step 1 -->
+  <g class="step-1">
+    <text x="708" y="108" fill="#14B8A6" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">$</text>
+    <text x="726" y="108" fill="#E5E7EB" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">git add src/styles/tokens.css</text>
+    <rect class="cursor" x="978" y="95" width="8" height="15" fill="#14B8A6" />
+    <text x="726" y="134" fill="#9CA3AF" font-family="'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif" font-size="13">Staged 1 file for your next commit</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g class="step-2">
+    <text x="708" y="108" fill="#14B8A6" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">$</text>
+    <text x="726" y="108" fill="#E5E7EB" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">git commit -m "Fix nav spacing"</text>
+    <rect class="cursor" x="994" y="95" width="8" height="15" fill="#14B8A6" />
+    <text x="726" y="134" fill="#9CA3AF" font-family="'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif" font-size="13">Saved snapshot a4f2c19 on main</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g class="step-3">
+    <text x="708" y="108" fill="#14B8A6" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">$</text>
+    <text x="726" y="108" fill="#E5E7EB" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">git reset --soft HEAD~1</text>
+    <rect class="cursor" x="928" y="95" width="8" height="15" fill="#14B8A6" />
+    <text x="726" y="134" fill="#9CA3AF" font-family="'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif" font-size="13">Undid last commit, kept all file edits</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g class="step-4">
+    <text x="708" y="108" fill="#14B8A6" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">$</text>
+    <text x="726" y="108" fill="#E5E7EB" font-family="'JetBrains Mono', Consolas, monospace" font-size="14">git pull --rebase origin main</text>
+    <rect class="cursor" x="978" y="95" width="8" height="15" fill="#14B8A6" />
+    <text x="726" y="134" fill="#9CA3AF" font-family="'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif" font-size="13">Synced latest remote commits cleanly</text>
+  </g>
+</svg>
